@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>切屏检测模拟页</title>
+<style>
+  body { font-family: sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+  h1 { font-size: 22px; }
+  table { border-collapse: collapse; margin: 16px 0; }
+  td, th { border: 1px solid #999; padding: 6px 12px; text-align: left; }
+  #log { background: #f4f4f4; padding: 12px; white-space: pre-wrap; min-height: 120px; }
+  .big { font-size: 20px; font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>切屏检测模拟页（模拟网页考试的检测）</h1>
+<p>本页监听 visibilitychange / blur / focus / focusout / focusin / mouseleave / pagehide，任何一次切屏都会被计数并记入日志。</p>
+<table>
+  <tr><th>事件</th><th>次数</th></tr>
+  <tr><td>visibilitychange</td><td id="c-visibilitychange">0</td></tr>
+  <tr><td>blur</td><td id="c-blur">0</td></tr>
+  <tr><td>focus</td><td id="c-focus">0</td></tr>
+  <tr><td>focusout</td><td id="c-focusout">0</td></tr>
+  <tr><td>focusin</td><td id="c-focusin">0</td></tr>
+  <tr><td>mouseleave</td><td id="c-mouseleave">0</td></tr>
+  <tr><td>pagehide</td><td id="c-pagehide">0</td></tr>
+</table>
+<p>document.hidden: <span class="big" id="v-hidden">?</span> ｜ visibilityState: <span class="big" id="v-state">?</span> ｜ hasFocus(): <span class="big" id="v-focus">?</span></p>
+<h2>日志</h2>
+<div id="log">（暂无事件）</div>
+<script>
+  const counts = {};
+  const events = ['visibilitychange', 'blur', 'focus', 'focusout', 'focusin', 'mouseleave', 'pagehide'];
+  const logEl = document.getElementById('log');
+  function log(msg) {
+    const t = new Date().toLocaleTimeString();
+    logEl.textContent = logEl.textContent === '（暂无事件）' ? '' : logEl.textContent;
+    logEl.textContent += '[' + t + '] ' + msg + '\n';
+  }
+  events.forEach(function (type) {
+    counts[type] = 0;
+    const target = (type === 'blur' || type === 'focus') ? window : document;
+    target.addEventListener(type, function () {
+      counts[type]++;
+      document.getElementById('c-' + type).textContent = counts[type];
+      log(type + ' 触发（累计 ' + counts[type] + ' 次），hidden=' + document.hidden);
+    });
+  });
+  // 探针：验证监听是否真的注册上了
+  window.__probe = 'registered';
+  setInterval(function () {
+    document.getElementById('v-hidden').textContent = document.hidden;
+    document.getElementById('v-state').textContent = document.visibilityState;
+    document.getElementById('v-focus').textContent = document.hasFocus();
+  }, 500);
+</script>
+</body>
+</html>
